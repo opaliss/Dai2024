@@ -1,7 +1,7 @@
-"""Module to run Hermite weak Landau damping testcase
+"""Module to run Hermite two-stream instability testcase
 
 Author: Opal Issan
-Date: June 9th, 2025
+Date: Nov 7th, 2025
 """
 import sys, os
 
@@ -25,15 +25,15 @@ def rhs(y):
     # electric field computed (poisson solver)
     E = gmres_solver(rhs=rho, D=setup.D, D_inv=setup.D_inv, a_tol=1e-12, r_tol=1e-12)
 
-    A_e = setup.alpha_e[-1] * setup.A_off + setup.u_e[-1] * setup.A_diag + setup.nu * setup.A_col
+    D_e = setup.alpha_e[-1] * setup.A_off + setup.u_e[-1] * setup.A_diag + setup.nu * setup.A_col
 
     # evolving only electrons
-    return A_e @ y + nonlinear_aw_hermite(E=E, psi=y, Nv=setup.Nv, Nx=setup.Nx, alpha=setup.alpha_e[-1],
+    return D_e @ y + nonlinear_aw_hermite(E=E, psi=y, Nv=setup.Nv, Nx=setup.Nx, alpha=setup.alpha_e[-1],
                                           q=setup.q_e, m=setup.m_e)
 
 
 if __name__ == "__main__":
-    setup = SimulationSetupHermite(Nx=51,
+    setup = SimulationSetupHermite(Nx=71,
                                    Nv=100,
                                    epsilon=1e-2,
                                    alpha_e=np.sqrt(2),
@@ -43,7 +43,7 @@ if __name__ == "__main__":
                                    L=2 * np.pi/0.5,
                                    dt=1e-2,
                                    T0=0,
-                                   T=20,
+                                   T=30,
                                    nu=0)
 
     # initial condition: read in result from previous simulation
