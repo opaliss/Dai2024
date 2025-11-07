@@ -22,13 +22,13 @@ kc = 0.5
 
 
 def f0(y):
-    inside = (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 + np.cos(kc * y)
+    inside = np.cos(kc * y) # (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 +
 
     return 12 / 7 * (1 + ac * inside)
 
 
 def f2(y):
-    inside = (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 + np.cos(kc * y)
+    inside = np.cos(kc * y) #  (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 +
 
     return 10 / 7 * (1 + ac * inside) * np.sqrt(2)
 
