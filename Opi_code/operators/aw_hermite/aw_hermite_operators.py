@@ -153,6 +153,20 @@ def M1_dalpha_dx(Nv, Nx):
     return -scipy.sparse.kron(A, np.eye(Nx), format="csr")
 
 
+def B_small(Nv):
+    """B matrix of acceleration term
+
+    :param Nv: resolution in velocity
+    :return: 2D matrix, B matrix of acceleration term
+    """
+    B = np.zeros((Nv, Nv))
+    for index, n in enumerate(range(Nv)):
+        # lower diagonal
+        if index >= 1:
+            B[index, index - 1] = np.sqrt(2 * n)
+    return scipy.sparse.csr_matrix(B)
+
+
 def M2_dalpha_dx(Nv, Nx):
     """M operator with all terms multiplying dalpha/dx that include u/alpha
 

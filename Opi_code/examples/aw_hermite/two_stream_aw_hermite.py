@@ -11,6 +11,7 @@ from operators.aw_hermite.aw_hermite_operators import nonlinear_aw_hermite, char
 from operators.aw_hermite.setup_aw_hermite import SimulationSetupHermite
 from operators.implicit_midpoint_single_stream import implicit_midpoint_solver_single_stream
 from operators.poisson_solver import gmres_solver
+import scipy
 import time
 import numpy as np
 
@@ -24,12 +25,12 @@ def rhs(y):
 
     # electric field computed (poisson solver)
     E = gmres_solver(rhs=rho, D=setup.D, D_inv=setup.D_inv, a_tol=1e-12, r_tol=1e-12)
-
+    # linear operator
     D_e = setup.alpha_e[-1] * setup.A_off + setup.u_e[-1] * setup.A_diag + setup.nu * setup.A_col
-
+    # nonlinear operator
+    B_e = scipy.sparse.kron(setup.q_e * setup.B_small / setup.alpha_e[-1], scipy.sparse.diags(E))
     # evolving only electrons
-    return D_e @ y + nonlinear_aw_hermite(E=E, psi=y, Nv=setup.Nv, Nx=setup.Nx, alpha=setup.alpha_e[-1],
-                                          q=setup.q_e, m=setup.m_e)
+    return (D_e + B_e) @ y
 
 
 if __name__ == "__main__":
