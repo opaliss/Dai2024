@@ -178,7 +178,7 @@ def matrixRMaster(N):
 
 
 def matrixGramSchmidtMaster(N, T, eps):
-    # The Gramm-Schmidt infinite matrix (truncated by N)
+    # The Gram-Schmidt infinite matrix (truncated by N)
     nIdx = N + 1
 
     A = np.zeros((nIdx, nIdx))

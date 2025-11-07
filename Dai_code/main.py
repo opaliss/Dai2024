@@ -1,49 +1,43 @@
 from scipy.sparse import linalg
-from hermite_functions import hermite_functions
-import matplotlib.pyplot as plt
+from plotting import hermiteNumSolutions, hermitePrintSolutions
 
-import sys  ### Sys
-import numpy as np  ### Numpy
-import tmm  ### Transport Matrices of the Moments models
-import fdm1d as nm  ### Finite Difference Method
 
-print("num of nodes in 1D : ", int(sys.argv[1]))
-print("if we use technique: ", int(sys.argv[2]))
+import numpy as np
+import tmm  # transport matrices of the moments models
+import fdm1d as nm  # finite difference method
 
-mNode = int(sys.argv[1])  ### num of nodes in one dimension
-USE_TECH = int(sys.argv[2])  ### New technique
+# print("num of nodes in 1D : ", int(sys.argv[1]))
+# print("if we use technique: ", int(sys.argv[2]))
+
+mNode = 30  #int(sys.argv[1])  ### num of nodes in one dimension
+USE_TECH = 1   #int(sys.argv[2])  ### New technique
 ### if == 1: new USE_TECH
 ### if == 0: francis filbet method
 
-### ********************************************************************* ###
-###                                                                       ###
-### INITIAL CONDITION                                                     ###
-###                                                                       ###
-### ********************************************************************* ###
+# *********************************************************************
+# INITIAL CONDITION
+# *********************************************************************
 ac = 0.01
-kc = 0.50
+kc = 0.5
 
 
-def f0(y, L):
+def f0(y):
     inside = (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 + np.cos(kc * y)
 
     return 12 / 7 * (1 + ac * inside)
 
 
-def f2(y, L):
+def f2(y):
     inside = (np.cos(2 * kc * y) + np.cos(3 * kc * y)) / 1.2 + np.cos(kc * y)
 
     return 10 / 7 * (1 + ac * inside) * np.sqrt(2)
 
-
-### ********************************************************************* ###
-###                                                                       ###
-### PARAMETERS                                                            ###
-###                                                                       ###
-### ********************************************************************* ###
-L = 2 * np.pi / kc  # Length of the square
-Omg = 1.0  # Omega
-Epsilon = 0.2  # Epsilon
+# *********************************************************************
+# PARAMETERS
+# *********************************************************************
+L = 2 * np.pi / kc # length of the square
+Omg = 1.0  # omega
+Epsilon = 0.2  # epsilon
 N = 64  # grand N
 nMnts = (N + 1)  # num of moments
 numIters = 4001  # number of iterations
@@ -57,63 +51,6 @@ l2NormE = 0.0  # l2 norm of the E field
 l2NormEP = 0.0  # l2 norm of the E field at previous step
 eps = 0.00000
 gamma = 0.0
-
-
-### ********************************************************************* ###
-###                                                                       ###
-### PRINT                                                                 ###
-###                                                                       ###
-### ********************************************************************* ###
-def hermiteNumSolutions(sol, nMnts, T, L, mNode):
-    y_range = 6.
-    y_points = 6.
-    h_length = 0.1
-    v_space = np.arange(-y_range, y_range, h_length)
-    v_space /= np.sqrt(T)
-
-    N = mNode + 1
-    hx = L / (N - 1)
-    x_space = hx * np.arange(0, N)
-
-    y_num = np.zeros((v_space.size, N))
-    for i in range(N):
-        for j in range(nMnts):
-            hf = hermite_functions(j, v_space, all_n=False)
-            y_num[:, i] += hf * sol[i + j * N] / np.sqrt(T)
-
-    for i in range(N):
-        for j in range(v_space.size):
-            y_num[j, i] *= np.exp(-v_space[j] ** 2 / 2)
-
-    return y_num
-
-
-def hermitePrintSolutions(y_num, nMnts, T, L, mNode, it):
-    x_range = 6.
-    x_points = 6.
-    h_length = 0.1
-    v_space = np.arange(-x_range, x_range, h_length)
-    v_space /= np.sqrt(T)
-    v_space_vrai = np.sqrt(T) * v_space
-
-    N = mNode + 1
-    hx = L / (N - 1)
-    x_space = hx * np.arange(0, N)
-
-    xm, ym = np.meshgrid(x_space, v_space_vrai)
-
-    plt.figure(figsize=(18, 10))
-    maxZ = np.max(y_num)
-    minZ = np.min(y_num)
-    cmap = plt.get_cmap('jet')
-    plt.contourf(xm, ym, y_num, 500, cmap=cmap, vmin=minZ, vmax=maxZ)
-
-    cbar = plt.colorbar()
-    old_ticks = list(cbar.get_ticks())
-    new_ticks = [minZ, maxZ]
-    cbar.set_ticks(new_ticks)
-    plt.savefig(f'plot_{it}.png')
-    plt.close()
 
 
 ### ********************************************************************* ###
@@ -133,6 +70,7 @@ if USE_TECH == False:
     rowsD1, colsD1, valsD1 = tmm.matrixExtrait(DM)  ### D1 matrix in 2D velocity
     rowsR1, colsR1, valsR1 = tmm.matrixExtrait(RM)  ### R1 matrix in 2D velocity
     rowsGS, colsGS, valsGS = tmm.matrixExtrait(GSM)
+
 elif USE_TECH == True:
     ATildeM = tmm.matrixAMasterCorrection(N, AM)
     DTildeM = tmm.matrixDMasterCorrection(N, DM)
@@ -153,10 +91,9 @@ rho = np.zeros(npnts)
 matDy = nm.getMatrixDy(mNode, L)
 matL = nm.getMatrixLaplacian(mNode, L)
 
-error = nm.getFixedMat(mNode, L, 0, matL)
-error = nm.setInitRHS(mNode, L, f0, 1., rhs, 0)
-error = nm.setInitRHS(mNode, L, f0, 1., uls, 0)
-error = nm.setInitRHS(mNode, L, f2, 1., uls, 2)
+nm.getFixedMat(mNode, L, 0, matL)
+nm.setInitRHS(mNode, L, f0, uls, 0)
+nm.setInitRHS(mNode, L, f2, uls, 2)
 
 uls = uls / constant / qe
 
@@ -195,13 +132,13 @@ def mv2(v, alfa):
 
     tmp1 *= -1. * timeStep * alfa / np.sqrt(T)  ### -1. means -D U
 
-    error = tmm.transportMV(rowsD1, colsD1, valsD1, npnts, tmp1, vvv, 1.0)
+    tmm.transportMV(rowsD1, colsD1, valsD1, npnts, tmp1, vvv, 1.0)
 
     if USE_TECH == False:
         tmp3 = v.astype(np.float64)
         tmp3 *= -1. * timeStep * alfa * TPrime / T / 2.  ### -1. means -R U
 
-        err = tmm.transportMV(rowsR1, colsR1, valsR1, npnts, tmp3, vvv, 1.0)
+        tmm.transportMV(rowsR1, colsR1, valsR1, npnts, tmp3, vvv, 1.0)
 
     return vvv
 
@@ -212,8 +149,8 @@ def lmv2(v): return mv2(v, -0.5)
 def rmv2(v): return mv2(v, +0.5)
 
 
-scr1 = linalg.LinearOperator((nzeros, nzeros), matvec=lmv1)
-scr2 = linalg.LinearOperator((nzeros, nzeros), matvec=lmv2)
+scr1 = linalg.LinearOperator(shape=(nzeros, nzeros), matvec=lmv1)
+scr2 = linalg.LinearOperator(shape=(nzeros, nzeros), matvec=lmv2)
 
 ### ********************************************************************* ###
 ###                                                                       ###
@@ -221,8 +158,10 @@ scr2 = linalg.LinearOperator((nzeros, nzeros), matvec=lmv2)
 ###                                                                       ###
 ### ********************************************************************* ###
 for i in range(numIters):
+    print("t index = " + str(i) + "/" + str(numIters))
 
     ### Splitting algorithm: 1st step
+    # linear RHS
     rhs = rmv1(uls)
     sol, info = linalg.gmres(scr1, rhs, restart=500, rtol=1e-9)
 
@@ -233,39 +172,29 @@ for i in range(numIters):
 
     phi, info = linalg.gmres(matL, rho, restart=500, rtol=1e-9)
 
-    err = nm.electricFieldE1(mNode, L, phi, E1)
+    nm.electricFieldE1(mNode, L, phi, E1)
 
     ### Splitting algorithm: 2nd step
+    # nonlinear RHS
     rhs = rmv2(sol)
     uls, info = linalg.gmres(scr2, rhs, restart=500, rtol=1e-9)
 
-    ### Update temperature
-    if USE_TECH == False:
-        l2NormEP = l2NormE
-        l2NormE1 = np.linalg.norm(E1, np.inf)
-        l2NormE = l2NormE1
-        T = tmm.getTemperature(l2NormEP, l2NormE, T, timeStep, gamma)
-        TPrime = tmm.getDerivativeT(l2NormE, TPrime, gamma)
-    else:
-        l2NormE1 = np.linalg.norm(E1, np.inf)
-        l2NormE = l2NormE1
+    # ### Mass and l2 norm of U
+    # mass = 0.
+    # for j in range(npnts): mass += uls[j]
+    # l2NormU = np.linalg.norm(uls, ord=2)
+    #
+    # ### V = AU
+    # err = tmm.transportMV(rowsGS, colsGS, valsGS, npnts, uls, vls, 0.0)
+    # l2NormV = np.dot(uls, vls)
 
-    ### Mass and l2 norm of U
-    mass = 0.
-    for j in range(npnts): mass += uls[j]
-    l2NormU = np.linalg.norm(uls, ord=2)
-
-    ### V = AU
-    err = tmm.transportMV(rowsGS, colsGS, valsGS, npnts, uls, vls, 0.0)
-    l2NormV = np.dot(uls, vls)
-
-    #### Open the file for writing
-    with open("record_2stream.dat", "a") as file:
-        now = (i + 1.0) * timeStep
-        out = "%.3f <AU, U>= %e l2U= %e mass= %e T= %e dT= %e energy= %e" % (
-        now, l2NormV, l2NormU, mass, T, TPrime, .5 * l2NormE ** 2)
-        print(out)  # Print to the console
-        file.write(out + "\n")  # Write to the file
+    # #### Open the file for writing
+    # with open("record_2stream.dat", "a") as file:
+    #     now = (i + 1.0) * timeStep
+    #     # out = "%.3f <AU, U>= %e l2U= %e mass= %e T= %e dT= %e energy= %e" % (
+    #     # now, l2NormV, l2NormU, mass, T, TPrime, .5 * l2NormE ** 2)
+    #     # print(out)  # Print to the console
+    #     # file.write(out + "\n")  # Write to the file
 
     if i % 1000 == 0:
         y_num = hermiteNumSolutions(uls, nMnts, T, L, mNode)

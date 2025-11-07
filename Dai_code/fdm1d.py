@@ -158,7 +158,7 @@ def getInitRHS(mNode, L, f, Q):
     return 0
 
 
-def setInitRHS(mNode, L, f, Q, rhs, momNumber):
+def setInitRHS(mNode, L, f, rhs, momNumber):
     # RHS
     N = mNode + 1  # all unknowns in one dimension
     h = L / (N - 1)  # step
@@ -167,11 +167,7 @@ def setInitRHS(mNode, L, f, Q, rhs, momNumber):
 
     for i in range(N):
         y = Y[i]
-        rhs[i + momNumber * N] = f(y, L)
-
-        # gamma = 0.
-    # for i in range(rhs.size): gamma  += (rhs[i]*h)
-    # for i in range(rhs.size): rhs[i] *= (Q/ gamma)
+        rhs[i + momNumber * N] = f(y)
 
     return 0
 
