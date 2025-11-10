@@ -31,7 +31,6 @@ def nu_func(n, Nv):
     return n * (n - 1) * (n - 2) / (Nv - 1) / (Nv - 2) / (Nv - 3)
 
 
-
 def A3(Nx, Nv):
     """A3 matrix in advection term with nu
 
@@ -39,11 +38,21 @@ def A3(Nx, Nv):
     :param Nx: int, finite difference grid resolution
     :return: 2d array (matrix), A3 matrix in weak landau advection term
     """
+    A = A3_small(Nv)
+    return scipy.sparse.kron(A, scipy.sparse.identity(n=Nx), format="csr")
+
+
+def A3_small(Nv):
+    """A3 matrix in advection term with nu
+
+    :param Nv: int, Hermite spectral resolution
+    :return: 2d array (matrix), A3 matrix in weak landau advection term
+    """
     A = np.zeros((Nv, Nv))
     for index, n in enumerate(range(Nv)):
         # main diagonal
         A[index, index] = nu_func(n=n, Nv=Nv)
-    return -scipy.sparse.kron(A, scipy.sparse.identity(n=Nx), format="csr")
+    return -A
 
 
 def A2(D, Nv):

@@ -73,12 +73,11 @@ def aw_psi_hermite_complement(n, alpha_s, u_s, v):
         return psi[n]
 
 
-def A1_hermite(D, Nv):
-    """A1 matrix advection term with alpha
+def A1_small_hermite(Nv):
+    """
 
-    :param D: 2d array (matrix), finite difference derivative matrix
-    :param Nv: int, Hermite spectral resolution
-    :return: 2d array (matrix), A1 matrix in advection term
+    :param Nv:
+    :return:
     """
     A = np.zeros((Nv, Nv))
     for n in range(Nv):
@@ -88,69 +87,18 @@ def A1_hermite(D, Nv):
         if n != Nv - 1:
             # upper diagonal
             A[n, n + 1] = np.sqrt((n + 1) / 2)
-    return -scipy.sparse.kron(A, D, format="csr")
+    return -A
 
 
-def nonlinear_aw_hermite(E, psi, q, m, alpha, Nv, Nx):
-    """compute acceleration term (nonlinear)
+def A1_hermite(D, Nv):
+    """A1 matrix advection term with alpha
 
-    :param E: 1d array, electric field on finite difference mesh
-    :param psi: 1d array, vector of all coefficients
-    :param q: float, charge of particles
-    :param m: float, mass of particles
-    :param alpha: float, temperature of particles
-    :param Nx: int, grid size in space
-    :param Nv: int, spectral resolution in velocity
-    :return: N(E, psi)
-    """
-    res = np.zeros(len(psi))
-    for n in range(Nv):
-        if n != 0:
-            res[n * Nx: (n + 1) * Nx] = q / m / alpha * np.sqrt(2 * n) * E * psi[(n - 1) * Nx: n * Nx]
-    return res
-
-
-def M1_du_dx(Nv, Nx):
-    """M operator with all terms multiplying du/dx that exclude u/alpha
-
+    :param D: 2d array (matrix), finite difference derivative matrix
     :param Nv: int, Hermite spectral resolution
-    :param Nx: int, grid size in space
-    :return:
+    :return: 2d array (matrix), A1 matrix in advection term
     """
-    A = np.zeros((Nv, Nv))
-    for n in range(Nv):
-        A[n, n - 2] = np.sqrt(n * (n - 1))
-        A[n, n] = n
-    return -scipy.sparse.kron(A, np.eye(Nx), format="csr")
-
-
-def M2_du_dx(Nv, Nx):
-    """M operator with all terms multiplying du/dx including u/alpha
-
-    :param Nv: int, Hermite spectral resolution
-    :param Nx: int, grid size in space
-    :return:
-    """
-    A = np.zeros((Nv, Nv))
-    for n in range(Nv):
-        A[n, n - 1] = np.sqrt(2 * n)
-    return -scipy.sparse.kron(A, np.eye(Nx), format="csr")
-
-
-def M1_dalpha_dx(Nv, Nx):
-    """M operator with all terms multiplying dalpha/dx that exclude u/alpha
-
-    :param Nv: int, Hermite spectral resolution
-    :param Nx: int, grid size in space
-    :return:
-    """
-    A = np.zeros((Nv, Nv))
-    for n in range(Nv):
-        A[n, n - 3] = np.sqrt(n * (n - 1) * (n - 2) / 2)
-        A[n, n - 1] = np.sqrt(2*n) * n
-        if n != Nv - 1:
-            A[n, n + 1] = np.sqrt((n + 1) / 2) * (n + 1)
-    return -scipy.sparse.kron(A, np.eye(Nx), format="csr")
+    A = A1_small_hermite(Nv)
+    return scipy.sparse.kron(A, D, format="csr")
 
 
 def B_small(Nv):
@@ -166,19 +114,6 @@ def B_small(Nv):
             B[index, index - 1] = np.sqrt(2 * n)
     return scipy.sparse.csr_matrix(B)
 
-
-def M2_dalpha_dx(Nv, Nx):
-    """M operator with all terms multiplying dalpha/dx that include u/alpha
-
-    :param Nv: int, Hermite spectral resolution
-    :param Nx: int, grid size in space
-    :return:
-    """
-    A = np.zeros((Nv, Nv))
-    for n in range(Nv):
-        A[n, n - 2] = np.sqrt(n * (n - 1))
-        A[n, n] = n + 1
-    return -scipy.sparse.kron(A, np.eye(Nx), format="csr")
 
 
 def charge_density_aw_hermite(q_e, q_i, alpha_e, alpha_i, C0_e, C0_i):

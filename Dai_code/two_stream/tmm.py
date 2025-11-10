@@ -203,9 +203,8 @@ def matrixCrrctMaster(N, GS, D, alfa):
     return Crrct
 
 
-def matrixTildeMaster(N, GS, Crrct):
+def matrixTildeMaster(GS, Crrct):
     TD = np.linalg.solve(GS, Crrct)
-
     return TD
 
 

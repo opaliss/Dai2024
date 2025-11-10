@@ -54,6 +54,6 @@ def hermitePrintSolutions(y_num, nMnts, T, L, mNode, it):
     old_ticks = list(cbar.get_ticks())
     new_ticks = [minZ, maxZ]
     cbar.set_ticks(new_ticks)
-    plt.savefig(f'plot_{it}.png')
+    plt.savefig(f'two_stream/plot_{it}.png')
     plt.close()
 
